@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local-only offer module demo for PipGauge and PositionMath.">
+  <title>Offer Module Demo</title>
+  <script>
+    if (new URLSearchParams(window.location.search).get("review") === "1") {
+      document.documentElement.classList.add("review-mode");
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="demo-bar review-only" aria-label="Demo controls">
+    <div class="demo-bar__inner">
+      <div class="demo-label">
+        <span class="demo-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Offer module demo</strong>
+          <span>Local preview. No production changes.</span>
+        </div>
+      </div>
+
+      <div class="demo-controls">
+        <label>
+          Site
+          <select id="site-select">
+            <option value="pipgauge">PipGauge</option>
+            <option value="positionmath">PositionMath</option>
+          </select>
+        </label>
+        <label>
+          Visitor country
+          <select id="country-select">
+            <option value="TH">Thailand</option>
+            <option value="US">United States</option>
+            <option value="SG">Singapore</option>
+            <option value="IN">India</option>
+            <option value="CN">China</option>
+            <option value="GB">United Kingdom</option>
+            <option value="CA">Canada</option>
+            <option value="UNKNOWN">Unknown</option>
+          </select>
+        </label>
+        <label>
+          Page
+          <select id="page-select">
+            <option value="fx">FX calculator</option>
+            <option value="prop">Prop calculator</option>
+          </select>
+        </label>
+        <div class="layout-control" aria-label="Offer layout">
+          <span>Layout</span>
+          <div class="segmented">
+            <button type="button" data-layout="strip" class="is-active">Compact</button>
+            <button type="button" data-layout="cards">Cards</button>
+            <button type="button" data-layout="stacked">Stacked</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Demo home">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span>
+        <strong id="brand-name">PipGauge</strong>
+        <small id="brand-subtitle">forex calculators</small>
+      </span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="#calculator">Calculators <span class="nav-count">33</span></a>
+      <a href="#offers">Broker specs</a>
+      <a href="#about">About</a>
+      <a href="#risk">Risk disclosure</a>
+      <a href="#contact">Contact</a>
+      <button type="button" class="language-button" title="Language">EN</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="breadcrumb" aria-label="Breadcrumb">
+      <span>Home</span><span>Calculators</span><strong id="breadcrumb-current">USD/KRW Converter</strong>
+    </div>
+
+    <section class="tool-heading" aria-labelledby="tool-title">
+      <span class="tool-icon" aria-hidden="true">fx</span>
+      <div>
+        <h1 id="tool-title">USD/KRW Converter</h1>
+        <p id="tool-description">Convert between US dollars and Korean won in either direction with a daily reference rate.</p>
+      </div>
+    </section>
+
+    <section class="direct-answer" aria-label="Direct answer">
+      <strong>Direct answer</strong>
+      <p id="direct-answer-text">To convert dollars to won, multiply by the USD/KRW rate; to convert won to dollars, divide by it.</p>
+      <span>Reference rate</span>
+    </section>
+
+    <section id="offers" class="offer-section" aria-labelledby="offer-title">
+      <div class="offer-heading">
+        <div>
+          <h2 id="offer-title">Trading desk</h2>
+          <p id="offer-subtitle">Tools and offers matched to this calculator.</p>
+        </div>
+        <div class="offer-heading__actions">
+          <span id="geo-badge" class="geo-badge review-only">Policy preview · TH</span>
+          <span id="offer-page" class="offer-page" aria-live="polite">1 / 2</span>
+          <button id="offer-prev" class="offer-nav" type="button" title="Previous recommendations" aria-label="Previous recommendations">&#8249;</button>
+          <button id="offer-next" class="offer-nav" type="button" title="Next recommendations" aria-label="Next recommendations">&#8250;</button>
+        </div>
+      </div>
+
+      <div id="offer-list" class="offer-list offer-list--strip" aria-live="polite"></div>
+
+      <p class="affiliate-disclosure">
+        We order these tools by fit for this calculator and user value, not by commission. Some links are affiliate links, which may earn us a commission at no extra cost to you.
+      </p>
+    </section>
+
+    <section id="calculator" class="calculator" aria-labelledby="calculator-title">
+      <div class="calculator-form">
+        <div class="section-label">Conversion</div>
+        <h2 id="calculator-title">USD/KRW calculator</h2>
+        <div class="direction-switch" role="group" aria-label="Conversion direction">
+          <button id="direction-primary" type="button" class="is-active">USD to KRW</button>
+          <button id="direction-secondary" type="button">KRW to USD</button>
+        </div>
+        <label>
+          <span id="amount-label">Amount in US dollars</span>
+          <input id="amount-input" type="number" value="1000" min="0" step="10">
+        </label>
+        <label>
+          <span id="rate-label">USD/KRW rate</span>
+          <input id="rate-input" type="number" value="1512.45" min="0" step="0.01">
+        </label>
+        <label>
+          <span id="markup-label">Bank / card markup (%)</span>
+          <input id="markup-input" type="number" value="0" min="0" step="0.1">
+        </label>
+      </div>
+
+      <div class="calculator-result">
+        <div class="section-label">Result</div>
+        <dl>
+          <div><dt id="result-primary-label">Korean won</dt><dd id="result-primary">1,512,450 KRW</dd></div>
+          <div><dt id="result-secondary-label">After markup</dt><dd id="result-secondary">-</dd></div>
+          <div><dt id="result-tertiary-label">Markup cost</dt><dd id="result-tertiary">-</dd></div>
+          <div><dt id="result-quaternary-label">1 USD</dt><dd id="result-quaternary">1,512.45 KRW</dd></div>
+        </dl>
+        <p id="calculator-note">Reference rates are indicative mid rates. Banks, cards, and brokers may apply a spread.</p>
+      </div>
+    </section>
+
+    <details class="policy-trace review-only" open>
+      <summary>
+        <span>Demo policy trace</span>
+        <small>Visible only in this review build</small>
+      </summary>
+      <div id="policy-list" class="policy-list"></div>
+    </details>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Demo only. External navigation is disabled.</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
