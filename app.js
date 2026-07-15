@@ -170,7 +170,18 @@ const pageSelect = document.querySelector("#page-select");
 const offerList = document.querySelector("#offer-list");
 const policyList = document.querySelector("#policy-list");
 const toast = document.querySelector("#toast");
+const offerTimer = document.querySelector("#offer-timer");
+const offerAutoplay = document.querySelector("#offer-autoplay");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const carouselInterval = 8000;
 let toastTimer;
+let carouselTimer;
+let countdownTimer;
+let resizeTimer;
+let carouselDeadline = 0;
+let autoplayEnabled = !prefersReducedMotion.matches;
+let hoverPaused = false;
+let focusPaused = false;
 
 function evaluate(product, country) {
   if (product.type === "internal") {
@@ -317,7 +328,10 @@ function render() {
     : `<p class="empty-state">No external offer is eligible for this visitor. First-party tools remain available.</p>`;
   policyList.innerHTML = evaluated.map(({ product, decision }) => renderPolicy(product, decision)).join("");
   offerList.scrollLeft = 0;
-  window.requestAnimationFrame(updateCarousel);
+  window.requestAnimationFrame(() => {
+    updateCarousel();
+    scheduleCarousel();
+  });
 
   document.querySelectorAll("[data-demo-link]").forEach((link) => {
     link.addEventListener("click", (event) => {
@@ -333,27 +347,112 @@ function visibleCardsPerPage() {
   return 3;
 }
 
-function updateCarousel() {
+function getCarouselInfo() {
   const cards = offerList.querySelectorAll(".offer-item");
+  const perPage = visibleCardsPerPage();
+  const pages = state.layout === "stacked" ? 1 : Math.max(1, Math.ceil(cards.length / perPage));
+  const maxScroll = Math.max(0, offerList.scrollWidth - offerList.clientWidth);
+  const page = pages > 1 && maxScroll > 0
+    ? Math.min(pages, Math.max(1, Math.round((offerList.scrollLeft / maxScroll) * (pages - 1)) + 1))
+    : 1;
+
+  return { cards, pages, page, maxScroll };
+}
+
+function updateCarousel() {
+  const { cards, pages, page } = getCarouselInfo();
   if (state.layout === "stacked") {
     document.querySelector("#offer-page").textContent = `${cards.length} recommendations`;
     document.querySelector("#offer-prev").disabled = true;
     document.querySelector("#offer-next").disabled = true;
+    updateAutoplayUi();
     return;
   }
-  const perPage = visibleCardsPerPage();
-  const pages = Math.max(1, Math.ceil(cards.length / perPage));
-  const page = offerList.clientWidth > 0
-    ? Math.min(pages, Math.max(1, Math.round(offerList.scrollLeft / offerList.clientWidth) + 1))
-    : 1;
 
   document.querySelector("#offer-page").textContent = `${page} / ${pages}`;
   document.querySelector("#offer-prev").disabled = page <= 1;
   document.querySelector("#offer-next").disabled = page >= pages;
+  updateAutoplayUi();
 }
 
-function moveCarousel(direction) {
-  offerList.scrollBy({ left: direction * offerList.clientWidth, behavior: "smooth" });
+function scrollToCarouselPage(page) {
+  const { pages, maxScroll } = getCarouselInfo();
+  const targetPage = Math.min(pages, Math.max(1, page));
+  const left = pages > 1 ? maxScroll * ((targetPage - 1) / (pages - 1)) : 0;
+  offerList.scrollTo({ left, behavior: prefersReducedMotion.matches ? "auto" : "smooth" });
+}
+
+function snapCarouselToNearestCard() {
+  const { cards, maxScroll } = getCarouselInfo();
+  const card = cards[0];
+  if (!card || state.layout === "stacked") return;
+
+  const cardWidth = card.getBoundingClientRect().width;
+  if (!cardWidth) return;
+
+  const nearestCard = Math.round(offerList.scrollLeft / cardWidth);
+  const left = Math.min(maxScroll, Math.max(0, nearestCard * cardWidth));
+  offerList.scrollTo({ left, behavior: "auto" });
+}
+
+function moveCarousel(direction, automatic = false) {
+  const { page, pages } = getCarouselInfo();
+  const target = automatic && page === pages ? 1 : page + direction;
+  scrollToCarouselPage(target);
+  if (!automatic) scheduleCarousel();
+}
+
+function carouselCanPlay() {
+  const { pages } = getCarouselInfo();
+  return autoplayEnabled
+    && !hoverPaused
+    && !focusPaused
+    && !document.hidden
+    && !prefersReducedMotion.matches
+    && state.layout !== "stacked"
+    && pages > 1;
+}
+
+function updateAutoplayUi() {
+  const { pages } = getCarouselInfo();
+  const available = state.layout !== "stacked" && pages > 1;
+  const playing = available && carouselCanPlay();
+
+  offerTimer.hidden = !available;
+  offerAutoplay.hidden = !available;
+  offerAutoplay.textContent = autoplayEnabled ? "\u2161" : "\u25B6";
+  offerAutoplay.title = autoplayEnabled ? "Pause automatic recommendations" : "Play automatic recommendations";
+  offerAutoplay.setAttribute("aria-label", offerAutoplay.title);
+
+  if (!available) return;
+  if (!playing) {
+    offerTimer.textContent = "Paused";
+    return;
+  }
+
+  const seconds = Math.max(1, Math.ceil((carouselDeadline - Date.now()) / 1000));
+  offerTimer.textContent = `Next in ${seconds}s`;
+}
+
+function clearCarouselTimers() {
+  window.clearTimeout(carouselTimer);
+  window.clearInterval(countdownTimer);
+}
+
+function scheduleCarousel() {
+  clearCarouselTimers();
+  if (!carouselCanPlay()) {
+    updateAutoplayUi();
+    return;
+  }
+
+  carouselDeadline = Date.now() + carouselInterval;
+  updateAutoplayUi();
+  countdownTimer = window.setInterval(updateAutoplayUi, 1000);
+  carouselTimer = window.setTimeout(() => {
+    moveCarousel(1, true);
+    scheduleCarousel();
+  }, carouselInterval);
 }
 
 function showToast(message) {
@@ -518,8 +617,46 @@ document.querySelectorAll(".direction-switch button").forEach((button) => {
 document.querySelector(".brand").addEventListener("click", (event) => event.preventDefault());
 document.querySelector("#offer-prev").addEventListener("click", () => moveCarousel(-1));
 document.querySelector("#offer-next").addEventListener("click", () => moveCarousel(1));
+offerAutoplay.addEventListener("click", () => {
+  autoplayEnabled = !autoplayEnabled;
+  scheduleCarousel();
+});
+offerList.addEventListener("mouseenter", () => {
+  hoverPaused = true;
+  scheduleCarousel();
+});
+offerList.addEventListener("mouseleave", () => {
+  hoverPaused = false;
+  scheduleCarousel();
+});
+offerList.addEventListener("focusin", () => {
+  focusPaused = true;
+  scheduleCarousel();
+});
+offerList.addEventListener("focusout", () => {
+  window.requestAnimationFrame(() => {
+    focusPaused = offerList.contains(document.activeElement);
+    scheduleCarousel();
+  });
+});
 offerList.addEventListener("scroll", updateCarousel, { passive: true });
-window.addEventListener("resize", updateCarousel);
+offerList.addEventListener("scrollend", () => {
+  snapCarouselToNearestCard();
+  if (!hoverPaused && !focusPaused) scheduleCarousel();
+});
+window.addEventListener("resize", () => {
+  window.clearTimeout(resizeTimer);
+  resizeTimer = window.setTimeout(() => {
+    snapCarouselToNearestCard();
+    updateCarousel();
+    scheduleCarousel();
+  }, 120);
+});
+document.addEventListener("visibilitychange", scheduleCarousel);
+prefersReducedMotion.addEventListener("change", (event) => {
+  if (event.matches) autoplayEnabled = false;
+  scheduleCarousel();
+});
 
 render();
 configureCalculator();

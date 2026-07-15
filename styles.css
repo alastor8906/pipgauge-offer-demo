@@ -1949,3 +1949,139 @@ p {
     display: none;
   }
 }
+
+/* Compact default carousel. The stacked comparison remains unchanged. */
+.offer-timer {
+  min-width: 58px;
+  color: #718083;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.offer-autoplay {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: #fff;
+  color: #253538;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.offer-autoplay:hover,
+.offer-autoplay:focus-visible {
+  border-color: #8ba09c;
+  background: #f7faf9;
+}
+
+.offer-timer[hidden],
+.offer-autoplay[hidden],
+.layout-stacked .offer-timer,
+.layout-stacked .offer-autoplay {
+  display: none;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-item,
+.offer-list--cards:not(.offer-list--stacked) .offer-item,
+.offer-list--strip:not(.offer-list--stacked) .offer-item {
+  min-height: 238px;
+  padding: 13px 16px 14px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-kicker {
+  min-height: 16px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-logo,
+.offer-list:not(.offer-list--stacked) .offer-item--internal .offer-logo,
+.offer-list:not(.offer-list--stacked) .offer-item--partner .offer-logo,
+.offer-list:not(.offer-list--stacked) .offer-item[data-product="the5ers"] .offer-logo {
+  height: 34px;
+  flex-basis: 34px;
+  margin: 6px 0 5px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-logo img,
+.offer-list:not(.offer-list--stacked) .offer-item[data-product="the5ers"] .offer-logo img,
+.offer-list:not(.offer-list--stacked) .offer-item[data-product="tradingview"] .offer-logo img {
+  max-height: 30px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-item[data-product="the5ers"] .offer-logo img {
+  width: 94px;
+  height: 30px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-item[data-product="tradingview"] .offer-logo img {
+  width: 126px;
+  max-height: 24px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-item[data-product="exness"] .offer-logo img {
+  width: 30px;
+  height: 21px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-copy h3 {
+  margin-bottom: 3px;
+  font-size: 14px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-copy > p {
+  min-height: 38px;
+  margin-bottom: 6px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-highlights {
+  min-height: 21px;
+  margin-bottom: 6px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-highlights li {
+  padding: 3px 6px;
+  font-size: 8px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-actions {
+  gap: 4px;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-detail {
+  min-height: 20px;
+  font-size: 8.5px;
+  line-height: 1.3;
+}
+
+.offer-list:not(.offer-list--stacked) .offer-link,
+.offer-list--cards:not(.offer-list--stacked) .offer-link,
+.offer-list--strip:not(.offer-list--stacked) .offer-link {
+  min-height: 30px;
+  padding: 6px 9px;
+  font-size: 9.5px;
+}
+
+@media (max-width: 720px) {
+  .offer-heading {
+    min-height: 48px;
+    padding: 8px 12px;
+  }
+
+  .offer-heading p,
+  .offer-timer {
+    display: none;
+  }
+
+  .offer-list:not(.offer-list--stacked) .offer-item,
+  .offer-list--cards:not(.offer-list--stacked) .offer-item,
+  .offer-list--strip:not(.offer-list--stacked) .offer-item {
+    min-height: 232px;
+    padding: 13px 15px;
+  }
+}
