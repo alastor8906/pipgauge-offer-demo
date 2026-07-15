@@ -1102,6 +1102,10 @@ p {
   background: #159d8c;
 }
 
+.offer-item[data-product="spread-cost"]::before {
+  background: #159d8c;
+}
+
 .offer-logo {
   width: 100%;
   height: 62px;
@@ -1167,6 +1171,7 @@ p {
 }
 
 .brand-symbol--pipspecs,
+.brand-symbol--costtool,
 .brand-symbol--risktool {
   width: 38px;
   height: 38px;
@@ -1472,6 +1477,7 @@ p {
 }
 
 .offer-item[data-product="broker-specs"],
+.offer-item[data-product="spread-cost"],
 .offer-item[data-product="daily-loss"] {
   --item-accent: #159d8c;
   --item-soft: #edf8f6;
@@ -1576,6 +1582,7 @@ p {
 }
 
 .brand-symbol--pipspecs,
+.brand-symbol--costtool,
 .brand-symbol--risktool {
   width: 38px;
   height: 38px;

@@ -68,6 +68,19 @@ const pageContent = {
 };
 
 const products = {
+  spreadCost: {
+    id: "spread-cost",
+    brand: "PipGauge",
+    logoKind: "costtool",
+    type: "internal",
+    relationship: "PipGauge tool",
+    category: "Trading costs",
+    title: "Forex Spread Cost Calculator",
+    description: "See how much spread and commission add to the real cost of a trade before entry.",
+    highlights: ["Spread + commission", "Before-entry check"],
+    detail: "Turn the quoted spread into an account-currency cost.",
+    cta: "Calculate cost"
+  },
   brokerSpecs: {
     id: "broker-specs",
     brand: "PipGauge",
@@ -231,7 +244,7 @@ function evaluate(product, country) {
 function getCatalog() {
   if (state.site === "pipgauge") {
     return state.page === "fx"
-      ? [products.tradingview, products.exness, products.the5ers, products.tickmill, products.brokerSpecs]
+      ? [products.tradingview, products.exness, products.the5ers, products.tickmill, products.spreadCost]
       : [products.the5ers, products.dailyLoss, products.tradingview, products.exness, products.tickmill];
   }
   return state.page === "prop"
@@ -255,6 +268,9 @@ function renderLogo(product) {
   }
   if (product.logoKind === "risktool") {
     return `<span class="brand-symbol brand-symbol--risktool" aria-hidden="true">%</span><span>${product.brand}</span>`;
+  }
+  if (product.logoKind === "costtool") {
+    return `<span class="brand-symbol brand-symbol--costtool" aria-hidden="true">$</span><span>${product.brand}</span>`;
   }
   return `<span>${product.brand}</span>`;
 }
